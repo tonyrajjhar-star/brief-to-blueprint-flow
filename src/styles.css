@@ -73,26 +73,26 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  --radius: 0.5rem;
+  --background: oklch(0.975 0.01 240);
+  --foreground: oklch(0.22 0.05 255);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
+  --card-foreground: oklch(0.22 0.05 255);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.22 0.05 255);
+  --primary: oklch(0.52 0.19 255);
+  --primary-foreground: oklch(0.98 0.01 240);
+  --secondary: oklch(0.93 0.03 245);
+  --secondary-foreground: oklch(0.22 0.05 255);
+  --muted: oklch(0.95 0.015 245);
+  --muted-foreground: oklch(0.5 0.04 255);
+  --accent: oklch(0.94 0.08 85);
+  --accent-foreground: oklch(0.4 0.1 70);
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.88 0.03 245);
+  --input: oklch(0.88 0.03 245);
+  --ring: oklch(0.52 0.19 255);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -153,4 +153,20 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+}
+
+@utility blueprint-bg {
+  background-color: var(--background);
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--primary) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--primary) 8%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+@utility shadow-glow {
+  box-shadow: 0 10px 30px -10px color-mix(in oklab, var(--primary) 50%, transparent);
+}
+@utility wf-cross {
+  background-image:
+    linear-gradient(to top right, transparent calc(50% - 0.5px), color-mix(in oklab, var(--foreground) 25%, transparent) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(to top left, transparent calc(50% - 0.5px), color-mix(in oklab, var(--foreground) 25%, transparent) 50%, transparent calc(50% + 0.5px));
 }
