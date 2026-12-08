@@ -214,16 +214,16 @@ function Chips({ label, ids, setFocus }: { label: string; ids: string[]; setFocu
 
 function FlowDiagram({ steps }: { steps: FlowStep[] }) {
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-2">
+    <div className="mt-4 flex flex-col items-start">
       {steps.map((s, i) => (
-        <div key={i} className="flex items-center gap-2">
-          <div className={`px-3 py-2 text-xs font-medium ${
+        <div key={i} className="flex flex-col items-center">
+          <div className={`min-w-56 px-3 py-2 text-center text-xs font-medium ${
             s.kind === "decision" ? "rotate-0 border-2 border-dashed border-accent-foreground/60 bg-accent text-accent-foreground rounded-md" :
             s.kind === "start" || s.kind === "end" ? "rounded-full bg-primary text-primary-foreground" :
             "rounded-md border border-border bg-background"}`}>
             {s.kind === "decision" ? "◇ " : ""}{s.label}
           </div>
-          {i < steps.length - 1 && <span className="font-mono text-muted-foreground">→</span>}
+          {i < steps.length - 1 && <span className="font-mono leading-6 text-muted-foreground">↓</span>}
         </div>
       ))}
     </div>
