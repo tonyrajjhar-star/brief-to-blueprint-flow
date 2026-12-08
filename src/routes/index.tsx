@@ -24,6 +24,7 @@ function Index() {
   const [tab, setTab] = useState<Tab>("flows");
   const [loading, setLoading] = useState(false);
   const [focus, setFocus] = useState<string | null>(null);
+  const [reportOpen, setReportOpen] = useState(true);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const run = (next: "flows" | "wireframes") => {
@@ -93,6 +94,8 @@ function Index() {
             </div>
           </div>
 
+          <StoryReport open={reportOpen} onToggle={() => setReportOpen((v) => !v)} setFocus={setFocus} />
+
           <nav className="mt-6 flex flex-wrap gap-1 rounded-lg border border-border bg-card/70 p-1" role="tablist">
             {tabs.filter((t) => t.show).map((t) => (
               <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
@@ -161,6 +164,85 @@ function Index() {
           </section>
         </main>
       )}
+    </div>
+  );
+}
+
+function StoryReport({ open, onToggle, setFocus }: { open: boolean; onToggle: () => void; setFocus: (s: string) => void }) {
+  const covered = [...new Set(stories.flatMap((s) => s.brd))];
+  const inFlows = new Set(flows.flatMap((f) => f.stories));
+  const unmapped = stories.filter((s) => !inFlows.has(s.id));
+  const pct = Math.round((covered.length / requirements.length) * 100);
+  const perReq = requirements.map((r) => ({ r, n: stories.filter((s) => s.brd.includes(r.id)).length }));
+  const maxN = Math.max(1, ...perReq.map((p) => p.n));
+
+  return (
+    <section className="mt-6 rounded-xl border border-primary/40 bg-card/80">
+      <button onClick={onToggle} aria-expanded={open}
+        className="flex w-full items-center justify-between gap-4 px-5 py-3 text-left">
+        <span className="flex items-center gap-3">
+          <span className="font-mono text-xs uppercase tracking-widest text-primary">Generation report</span>
+          <span className="font-mono text-xs text-muted-foreground">{stories.length} user stories generated</span>
+        </span>
+        <span className="font-mono text-sm text-primary">{open ? "− hide" : "+ show"}</span>
+      </button>
+
+      {open && (
+        <div className="border-t border-border/70 p-5">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Stat value={String(stories.length)} label="User stories generated" sub={`from ${requirements.length} BRD requirements`} />
+            <Stat value={`${covered.length}/${requirements.length}`} label="Requirements covered" sub={`${pct}% of the BRD mapped to a story`} />
+            <Stat value={String(inFlows.size)} label="Stories mapped to flows" sub={`across ${flows.length} user flows`} />
+            <Stat value={String(unmapped.length)} label="Stories with no flow" sub={unmapped.length ? unmapped.map((s) => s.id).join(", ") : "everything is mapped"} tone={unmapped.length ? "warn" : "ok"} />
+          </div>
+
+          <div className="mt-5 grid gap-5 lg:grid-cols-2">
+            <div>
+              <h4 className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Stories generated per requirement</h4>
+              <div className="mt-2 space-y-2">
+                {perReq.map(({ r, n }) => (
+                  <div key={r.id} className="flex items-center gap-3">
+                    <button onClick={() => setFocus(r.id)} className="w-16 shrink-0 text-left font-mono text-xs font-bold text-primary hover:underline">{r.id}</button>
+                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
+                      <div className="h-full rounded-full bg-primary" style={{ width: `${(n / maxN) * 100}%` }} />
+                    </div>
+                    <span className="w-24 shrink-0 font-mono text-[11px] text-muted-foreground">{n} {n === 1 ? "story" : "stories"}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h4 className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Stories grouped into flows</h4>
+              <div className="mt-2 space-y-2">
+                {flows.map((f) => (
+                  <div key={f.id} className="rounded-md border border-border bg-background/60 px-3 py-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <button onClick={() => setFocus(f.id)} className="font-mono text-xs font-bold text-primary hover:underline">{f.id}</button>
+                      <span className="font-mono text-[11px] text-muted-foreground">{f.stories.length} {f.stories.length === 1 ? "story" : "stories"}</span>
+                    </div>
+                    <div className="mt-1 flex flex-wrap gap-1.5">
+                      {f.stories.map((sid) => (
+                        <button key={sid} onClick={() => setFocus(sid)} className="rounded border border-primary/40 px-1.5 py-0.5 font-mono text-[11px] text-primary hover:bg-primary/10">{sid}</button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Stat({ value, label, sub, tone = "ok" }: { value: string; label: string; sub: string; tone?: "ok" | "warn" }) {
+  return (
+    <div className={`rounded-lg border p-4 ${tone === "warn" ? "border-accent-foreground/50 bg-accent" : "border-border bg-background/60"}`}>
+      <p className="font-mono text-3xl font-bold leading-none">{value}</p>
+      <p className="mt-2 text-sm font-semibold">{label}</p>
+      <p className={`mt-0.5 font-mono text-[11px] ${tone === "warn" ? "text-accent-foreground" : "text-muted-foreground"}`}>{sub}</p>
     </div>
   );
 }
